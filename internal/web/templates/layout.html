@@ -1,0 +1,47 @@
+{{define "layout"}}<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0f13">
+  <meta name="color-scheme" content="dark">
+  <meta name="csrf-token" content="{{.CSRF}}">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{.Title}}</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css?v={{.AssetVersion}}">
+  <script src="/static/app.js?v={{.AssetVersion}}" defer></script>
+</head>
+<body class="{{.BodyClass}}" data-tmdb-key="{{.TMDBKey}}" data-mock="{{if .MockMode}}1{{else}}0{{end}}">
+  <header class="topbar glass">
+    <a class="brand" href="/" aria-label="双人观影首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">双人观影</span>
+    </a>
+    {{if .Me}}
+      <p class="counter">已经一起看 <strong>{{.MovieCount}}</strong> 场电影</p>
+    {{else}}
+      <p class="counter">两个人的观影记录</p>
+    {{end}}
+    {{if .Me}}
+      <nav class="topnav" aria-label="主导航">
+        <span class="pair" title="{{.Me.DisplayName}}{{if .Partner}} 和 {{.Partner.DisplayName}}{{end}}">
+          {{initial .Me.DisplayName}}{{if .Partner}}<i>×</i>{{initial .Partner.DisplayName}}{{end}}
+        </span>
+        <a href="/history">历史</a>
+        <a href="/invite">邀请</a>
+        <form method="post" action="/logout" class="inline-form">
+          <input type="hidden" name="csrf" value="{{.CSRF}}">
+          <button type="submit" class="linklike">退出</button>
+        </form>
+      </nav>
+    {{end}}
+  </header>
+
+  {{if .Flash}}<p class="flash glass" role="status">{{.Flash}}</p>{{end}}
+  {{if .Error}}<p class="flash glass error" role="alert">{{.Error}}</p>{{end}}
+
+  {{template "content" .}}
+</body>
+</html>
+{{end}}

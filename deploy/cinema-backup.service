@@ -1,0 +1,19 @@
+[Unit]
+Description=Nightly backup of the Double Cinema database and posters
+Documentation=file:///opt/cinema/README.md
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+Environment=DATA_DIR=/var/lib/cinema
+Environment=BACKUP_DIR=/var/backups/cinema
+Environment=RETENTION_DAYS=14
+ExecStart=/usr/local/bin/cinema-backup
+Nice=10
+IOSchedulingClass=idle
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/cinema /var/backups/cinema
+NoNewPrivileges=true

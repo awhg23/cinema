@@ -1,0 +1,82 @@
+{{define "content"}}
+<main class="stage">
+  <aside class="rail" aria-label="全部观影记录">
+    <p class="rail-head">一起看过 <strong>{{.MovieCount}}</strong> 部</p>
+    <ol class="rail-list">
+      {{range .Movies}}
+      <li>
+        <a class="rail-item {{if and $.Current (eq .ID $.Current.ID)}}is-active{{end}}" href="/?m={{.ID}}">
+          <span class="rail-thumb">
+            {{if .HasPoster}}<img src="{{.Poster400}}" width="40" height="60" alt="" loading="lazy" decoding="async">{{else}}<span class="thumb-empty">{{.Initial}}</span>{{end}}
+          </span>
+          <span class="rail-meta">
+            <b>{{.Title}}</b>
+            <small>{{.WatchedOnShort}}{{if .YearText}} · {{.YearText}}{{end}}</small>
+          </span>
+        </a>
+      </li>
+      {{else}}
+      <li class="rail-empty">还没有记录</li>
+      {{end}}
+    </ol>
+    <a class="rail-more" href="/history">全部历史 →</a>
+  </aside>
+
+  <section class="detail" aria-label="当前电影">
+    {{if .Current}}
+    <article class="current" id="m-{{.Current.ID}}">
+      <div class="poster-frame">{{template "movie_poster" .Current}}</div>
+      <h1 class="movie-title">{{.Current.Title}}</h1>
+      <p class="movie-meta">
+        <span>{{.Current.WatchedOnCN}}</span>
+        {{if .Current.YearText}}<span>{{.Current.YearText}}</span>{{end}}
+        {{if .Current.Director}}<span>导演 {{.Current.Director}}</span>{{end}}
+        <a class="edit-link" href="/movies/{{.Current.ID}}/edit">编辑</a>
+      </p>
+      <section class="chat" aria-label="两人短评">
+        {{range .Comments}}
+        <div class="msg {{if .IsMine}}mine{{else}}theirs{{end}}">
+          <span class="avatar" aria-hidden="true">{{.Initial}}</span>
+          <div class="bubble-wrap">
+            <p class="bubble">{{.Body}}</p>
+            <span class="stamp"><time datetime="{{.ISO}}">{{.TimeText}}</time> · {{.AuthorName}}</span>
+          </div>
+        </div>
+        {{else}}
+        <p class="empty-chat">还没有短评——在下面写下第一句吧。</p>
+        {{end}}
+      </section>
+    </article>
+    {{else}}
+    <section class="onboarding">
+      <h1>开始你们的双人观影记录</h1>
+      <p>先加一部一起看过的电影，然后各写一条短评。</p>
+      <button type="button" class="primary" data-open-add>加电影</button>
+    </section>
+    {{end}}
+  </section>
+</main>
+
+<footer class="composer glass">
+  <div class="composer-inner">
+    <div class="composer-tabs" role="tablist" aria-label="输入类型">
+      <button type="button" class="tab is-active" data-tab="comment" role="tab" aria-selected="true">写短评</button>
+      <button type="button" class="tab" data-tab="add" role="tab" aria-selected="false">加电影</button>
+    </div>
+    {{if .Current}}
+    <form class="comment-form" method="post" action="/movies/{{.Current.ID}}/comments" data-pane="comment">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="next" value="/#m-{{.Current.ID}}">
+      <textarea name="body" rows="1" maxlength="500" placeholder="说点什么…" aria-label="短评内容" required></textarea>
+      <button class="send" type="submit">发送</button>
+    </form>
+    {{else}}
+    <p class="hint" data-pane="comment">先添加一部电影，就可以写短评了。</p>
+    {{end}}
+    <div class="add-pane" data-pane="add" hidden>
+      <button type="button" class="primary block" data-open-add>搜索并添加一部电影</button>
+    </div>
+  </div>
+</footer>
+{{template "add_dialog" .}}
+{{end}}

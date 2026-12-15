@@ -1,0 +1,33 @@
+{{define "content"}}
+<main class="invite-page">
+  <h1>邀请另一半</h1>
+
+  {{if .Code}}
+  <section class="card code-card">
+    <p class="hint">把这串一次性邀请码发给 TA，有效期至 {{.CodeExp}}。关闭页面后将无法再次查看。</p>
+    <p class="code" aria-label="邀请码">{{.Code}}</p>
+    <p class="hint">TA 注册时填入即可加入，空间固定两人。</p>
+  </section>
+  {{end}}
+
+  <section class="card">
+    <h2>空间成员</h2>
+    <ul class="members">
+      {{range .Members}}
+      <li><span class="avatar">{{initial .DisplayName}}</span><span>{{.DisplayName}}</span>{{if eq .ID $.Me.ID}}<em>我</em>{{end}}</li>
+      {{end}}
+      {{if .Partner}}{{else}}<li class="member-empty"><span class="avatar">?</span><span>等待另一半加入</span></li>{{end}}
+    </ul>
+
+    {{if .Partner}}
+    <p class="hint">空间已满两人，邀请码不再需要。</p>
+    {{else}}
+    <p class="hint">{{if .InvitePending}}当前有一个未使用的邀请码，有效期至 {{.InviteExpires}}。{{else}}当前没有有效的邀请码。{{end}}生成新邀请码会使旧码立即失效。</p>
+    <form method="post" action="/invite">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="primary">{{if .InvitePending}}重新生成邀请码{{else}}生成邀请码{{end}}</button>
+    </form>
+    {{end}}
+  </section>
+</main>
+{{end}}

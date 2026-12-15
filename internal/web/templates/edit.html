@@ -1,0 +1,88 @@
+{{define "content"}}
+<main class="edit-page">
+  <a class="back" href="/history">← 返回历史</a>
+  <h1>编辑记录</h1>
+
+  <form class="card" method="post" action="/movies/{{.Movie.ID}}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf" value="{{.CSRF}}">
+    <div class="edit-grid">
+      <div class="edit-poster">
+        {{template "movie_poster" .Movie}}
+      </div>
+      <div class="edit-fields">
+        <label class="field">
+          <span class="label">片名</span>
+          <input name="title" value="{{.Movie.Title}}" maxlength="200" required>
+        </label>
+        <div class="field-row">
+          <label class="field">
+            <span class="label">年份</span>
+            <input name="year" value="{{.Movie.YearText}}" inputmode="numeric" maxlength="4" placeholder="可留空">
+          </label>
+          <label class="field">
+            <span class="label">观看日期</span>
+            <input type="date" name="watched_on" value="{{.Movie.WatchedOn}}" max="{{.Today}}" required>
+          </label>
+        </div>
+        <label class="field">
+          <span class="label">导演</span>
+          <input name="director" value="{{.Movie.Director}}" maxlength="100" placeholder="可留空">
+        </label>
+        <fieldset class="poster-edit">
+          <legend>更换海报</legend>
+          <label class="field">
+            <span class="label">上传图片（转换为 WebP 400 / 800）</span>
+            <input type="file" name="poster" accept="image/jpeg,image/png,image/webp,image/gif">
+          </label>
+          <label class="field">
+            <span class="label">或填写 TMDB 图片地址（CORS 受限时使用）</span>
+            <input type="url" name="poster_remote" placeholder="https://image.tmdb.org/t/p/w500/xxx.jpg" maxlength="500">
+          </label>
+          <p class="hint">不选择文件也不填地址时，保留现有海报。</p>
+        </fieldset>
+        <button type="submit" class="primary">保存修改</button>
+      </div>
+    </div>
+  </form>
+
+  <section class="comments-edit">
+    <h2>短评</h2>
+    {{range .Comments}}
+    <form class="comment-row" method="post" action="/comments/{{.ID}}">
+      <input type="hidden" name="csrf" value="{{$.CSRF}}">
+      <input type="hidden" name="next" value="/movies/{{$.Movie.ID}}/edit">
+      <span class="who">{{.AuthorName}}</span>
+      <textarea name="body" rows="2" maxlength="500" required>{{.Body}}</textarea>
+      <div class="comment-actions">
+        <button type="submit" class="ghost">保存</button>
+      </div>
+    </form>
+    {{else}}
+    <p class="hint">还没有短评。</p>
+    {{end}}
+
+    {{if .DeletedComments}}
+    <h3>已删除的短评</h3>
+    {{range .DeletedComments}}
+    <div class="comment-row is-deleted">
+      <span class="who">{{.AuthorName}}</span>
+      <p class="deleted-body">{{.Body}}</p>
+      <form method="post" action="/comments/{{.ID}}/restore">
+        <input type="hidden" name="csrf" value="{{$.CSRF}}">
+        <button type="submit" class="ghost">恢复</button>
+      </form>
+    </div>
+    {{end}}
+    {{end}}
+  </section>
+
+  <section class="danger-zone">
+    <h2>危险操作</h2>
+    <p class="hint">删除后记录会进入回收站，可随时恢复。</p>
+    <form method="post" action="/movies/{{.Movie.ID}}/delete">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <button type="submit" class="danger">删除这条记录</button>
+    </form>
+  </section>
+</main>
+{{end}}

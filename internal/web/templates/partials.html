@@ -1,0 +1,43 @@
+{{define "add_dialog"}}
+<dialog class="sheet" id="add-movie" aria-labelledby="add-title">
+  <div class="sheet-head">
+    <h2 id="add-title">加一部电影</h2>
+    <form method="dialog" class="inline-form">
+      <button class="icon-btn" aria-label="关闭">✕</button>
+    </form>
+  </div>
+  <div class="sheet-body">
+    <label class="field">
+      <span class="label">片名</span>
+      <input id="movie-query" type="search" placeholder="输入中文或英文片名" autocomplete="off" enterkeyhint="search" aria-describedby="search-hint">
+    </label>
+    <p class="hint" id="search-hint" role="status"></p>
+    <ol class="candidates" id="candidates"></ol>
+
+    <form method="post" action="/movies" enctype="multipart/form-data" id="add-form" class="add-form" hidden>
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="title" id="f-title">
+      <input type="hidden" name="year" id="f-year">
+      <input type="hidden" name="director" id="f-director">
+      <input type="hidden" name="tmdb_id" id="f-tmdb">
+      <input type="hidden" name="poster_remote" id="f-remote">
+      <input type="file" name="poster" id="f-poster" accept="image/jpeg,image/png,image/webp" hidden>
+      <div class="selected-preview" id="selected-preview"></div>
+      <label class="field row-between">
+        <span class="label">观看日期</span>
+        <input type="date" name="watched_on" id="f-date" value="{{.Today}}" max="{{.Today}}" required>
+      </label>
+      <button type="submit" class="primary block" id="confirm-add">确认添加</button>
+      <p class="hint" id="add-status" role="status"></p>
+    </form>
+  </div>
+</dialog>
+{{end}}
+
+{{define "movie_poster"}}
+{{if .HasPoster}}
+<img class="poster" src="{{.Poster800}}" srcset="{{.Poster400}} 400w, {{.Poster800}} 800w" sizes="(max-width: 720px) 64vw, 320px" width="800" height="1200" alt="《{{.Title}}》海报" loading="lazy" decoding="async">
+{{else}}
+<div class="poster poster-empty" role="img" aria-label="暂无海报"><span>{{.Initial}}</span></div>
+{{end}}
+{{end}}

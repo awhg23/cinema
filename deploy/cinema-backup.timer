@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily 03:30 backup of Double Cinema
+Requires=cinema-backup.service
+
+[Timer]
+OnCalendar=*-*-* 03:30:00
+RandomizedDelaySec=600
+Persistent=true
+Unit=cinema-backup.service
+
+[Install]
+WantedBy=timers.target

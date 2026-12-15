@@ -1,0 +1,29 @@
+{{define "content"}}
+<main class="auth-page">
+  <section class="card auth-card">
+    <h1>注册</h1>
+    <p class="hint">第一个人创建共享空间并拿到一次性邀请码；第二个人用邀请码加入。</p>
+    <form method="post" action="/register" class="stack">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <label class="field">
+        <span class="label">用户名（登录用）</span>
+        <input name="username" value="{{.Username}}" autocomplete="username" required minlength="2" maxlength="24">
+      </label>
+      <label class="field">
+        <span class="label">昵称（显示给 TA 看）</span>
+        <input name="display_name" autocomplete="nickname" maxlength="24" placeholder="留空则用用户名">
+      </label>
+      <label class="field">
+        <span class="label">密码</span>
+        <input type="password" name="password" autocomplete="new-password" required minlength="8" maxlength="128">
+      </label>
+      <label class="field">
+        <span class="label">邀请码（没有就留空，将创建新空间）</span>
+        <input name="invite" value="{{.Invite}}" autocomplete="off" maxlength="12" placeholder="例如 K7F2-QW9M">
+      </label>
+      <button type="submit" class="primary block">注册</button>
+    </form>
+    <p class="switch">已经有账号？<a href="/login">登录</a></p>
+  </section>
+</main>
+{{end}}

@@ -1,0 +1,53 @@
+{{define "content"}}
+<main class="history-page">
+  <header class="page-head">
+    <h1>观影历史</h1>
+    <nav class="seg" aria-label="历史视图">
+      <a class="{{if not .Trash}}is-on{{end}}" href="/history">全部 <span>{{.MovieCount}}</span></a>
+      <a class="{{if .Trash}}is-on{{end}}" href="/history?trash=1">回收站 <span>{{.DeletedCount}}</span></a>
+    </nav>
+  </header>
+
+  {{if .Groups}}
+    {{range .Groups}}
+    <section class="week">
+      <h2 class="week-head">{{.Label}}<small>{{.Range}}</small></h2>
+      <ol class="rows">
+        {{range .Movies}}
+        <li class="row">
+          <a class="row-poster" href="{{if $.Trash}}/movies/{{.ID}}/edit{{else}}/?m={{.ID}}#m-{{.ID}}{{end}}" aria-label="{{.Title}}">
+            {{if .HasPoster}}<img src="{{.Poster400}}" width="60" height="90" alt="" loading="lazy" decoding="async">{{else}}<span class="thumb-empty">{{.Initial}}</span>{{end}}
+          </a>
+          <div class="row-main">
+            <a class="row-title" href="{{if $.Trash}}/movies/{{.ID}}/edit{{else}}/?m={{.ID}}#m-{{.ID}}{{end}}">{{.Title}}</a>
+            <p class="row-meta">{{.WatchedOnCN}}{{if .YearText}} · {{.YearText}}{{end}}{{if .Director}} · {{.Director}}{{end}}</p>
+          </div>
+          <div class="row-actions">
+            {{if $.Trash}}
+            <form method="post" action="/movies/{{.ID}}/restore">
+              <input type="hidden" name="csrf" value="{{$.CSRF}}">
+              <button type="submit" class="ghost">恢复</button>
+            </form>
+            {{else}}
+            <a class="ghost" href="/movies/{{.ID}}/edit">编辑</a>
+            {{end}}
+          </div>
+        </li>
+        {{end}}
+      </ol>
+    </section>
+    {{end}}
+  {{else}}
+    <section class="empty-state">
+      {{if .Trash}}
+      <p>回收站是空的。</p>
+      {{else}}
+      <h2>还没有一起看过的电影</h2>
+      <p>添加第一部，开始你们的放映记录。</p>
+      <button type="button" class="primary" data-open-add>加电影</button>
+      {{end}}
+    </section>
+  {{end}}
+</main>
+{{template "add_dialog" .}}
+{{end}}

@@ -1,0 +1,9 @@
+{{define "content"}}
+<main class="add-page">
+  <h1>加一部电影</h1>
+  <p class="hint">输入片名，从候选中选择后确认即可加入观影记录。</p>
+  <button type="button" class="primary" data-open-add>开始搜索</button>
+  <p class="hint"><a href="/">返回首页</a></p>
+</main>
+{{template "add_dialog" .}}
+{{end}}

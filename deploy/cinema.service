@@ -1,0 +1,54 @@
+[Unit]
+Description=Double Cinema — two-person movie diary
+Documentation=file:///opt/cinema/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=cinema
+Group=cinema
+WorkingDirectory=/var/lib/cinema
+EnvironmentFile=/etc/cinema/cinema.env
+ExecStart=/usr/local/bin/cinema
+Restart=on-failure
+RestartSec=3s
+TimeoutStopSec=15s
+UMask=0027
+
+# StateDirectory creates /var/lib/cinema with the right ownership and keeps it
+# writable under ProtectSystem=strict.
+StateDirectory=cinema
+StateDirectoryMode=0750
+
+# --- hardening -------------------------------------------------------------
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictRealtime=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+# Lightweight observability
+LogsDirectory=cinema
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
